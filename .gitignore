@@ -32,3 +32,6 @@ docs/
 
 # Local Netlify folder
 .netlify
+
+# TypeScript build info
+tsconfig.tsbuildinfo
