@@ -318,7 +318,7 @@ class DropdownToggle {
   }
 
   async open(instant = false, bypassGroup = false) {
-    if (this.state.isAnimating) return Promise.resolve();
+    if (this.state.isAnimating || this.isOpen()) return Promise.resolve();
 
     // Add group behavior check
     if (this.options.group && !bypassGroup) {
@@ -349,7 +349,7 @@ class DropdownToggle {
   }
 
   async close(instant = false) {
-    if (this.state.isAnimating) return Promise.resolve();
+    if (this.state.isAnimating || !this.isOpen()) return Promise.resolve();
 
     this.state.isOpen = false;
     this.removeClasses(this.button, this.options.openClass);
@@ -364,8 +364,6 @@ class DropdownToggle {
   }
 
   async toggle() {
-    if (this.state.isAnimating) return Promise.resolve();
-
     if (this.isOpen()) {
       await this.close();
     } else {
@@ -474,7 +472,7 @@ class DropdownToggle {
   }
 
   private onEscKeyPress(e: KeyboardEvent) {
-    if (e.key === 'Escape' && this.isOpen()) {
+    if (e.key === 'Escape') {
       this.close();
     }
   }
@@ -495,7 +493,6 @@ class DropdownToggle {
 
   private onFocusLeaveHandler(e: KeyboardEvent) {
     if (e.key !== 'Tab') return;
-    if (!this.isOpen()) return;
 
     const isFocusInside = this.dropdownItem.contains(e.target as Node);
 
