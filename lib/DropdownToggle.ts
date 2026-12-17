@@ -526,6 +526,8 @@ class DropdownToggle {
 
   private resetState() {
     gsap.killTweensOf(this.dropdownItem);
+    this.state.isOpen = false;
+    this.state.isAnimating = false;
     this.button.removeAttribute('aria-expanded');
     if (this.options.openClass) {
       this.removeClasses(this.button, this.options.openClass);
