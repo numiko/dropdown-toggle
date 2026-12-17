@@ -351,6 +351,10 @@ class DropdownToggle {
   async close(instant = false) {
     if (this.state.isAnimating || !this.isOpen()) return Promise.resolve();
 
+    if (this.dropdownItem.contains(document.activeElement)) {
+      this.button.focus();
+    }
+
     this.state.isOpen = false;
     this.removeClasses(this.button, this.options.openClass);
     this.setAria(false);
