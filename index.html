@@ -101,6 +101,20 @@
       </div>
     </div>
 
+    <h2 class="text-2xl font-bold my-8">Dropdown - Standalone</h2>
+    <div data-js-standalone class="mb-4">
+      <button data-js-dropdown aria-controls="standalone" aria-expanded="false" type="button" class="p-4 bg-orange-100 w-full text-left">
+        <span data-js-dropdown-label class="text-lg font-bold">Show details</span>
+      </button>
+      <div id="standalone" class="hidden overflow-hidden" aria-hidden="true">
+        <div class="p-4 bg-orange-100 prose max-w-none">
+          <p>This dropdown isn't in a group, so it can also close when pressing Esc, clicking outside it or tabbing out of it.</p>
+          <p><a href="#">First link</a> and <a href="#">second link</a></p>
+        </div>
+      </div>
+    </div>
+    <a href="#" class="underline">Link after the dropdown</a>
+
     <script type="module" src="./src/main.ts"></script>
   </body>
 </html>
