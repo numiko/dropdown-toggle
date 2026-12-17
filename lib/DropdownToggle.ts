@@ -389,8 +389,7 @@ class DropdownToggle {
 
       this.state.isAnimating = true;
 
-      if (instant) {
-        tween.progress(1);
+      const finish = () => {
         this.state.isAnimating = false;
         if (this.isOpen()) {
           this.options.onOpenEnd?.(this.dropdownItem);
@@ -398,17 +397,20 @@ class DropdownToggle {
           this.options.onCloseEnd?.(this.dropdownItem);
         }
         resolve();
+      };
+
+      if (instant) {
+        tween.progress(1);
+      }
+
+      // GSAP completes zero-length tweens as soon as they're created
+      if (instant || tween.totalProgress() === 1) {
+        finish();
       } else {
         const originalOnComplete = tween.vars.onComplete;
         tween.eventCallback('onComplete', () => {
           if (originalOnComplete) originalOnComplete();
-          this.state.isAnimating = false;
-          if (this.isOpen()) {
-            this.options.onOpenEnd?.(this.dropdownItem);
-          } else {
-            this.options.onCloseEnd?.(this.dropdownItem);
-          }
-          resolve();
+          finish();
         });
       }
     });
@@ -421,7 +423,9 @@ class DropdownToggle {
       .to(dropdownItem, {
         height: 'auto',
         duration: this.options.openOptions.duration,
-        ease: this.options.openOptions.ease
+        ease: this.options.openOptions.ease,
+        // Otherwise a zero-length tween renders straight away, before the set above
+        immediateRender: false
       });
   }
 
