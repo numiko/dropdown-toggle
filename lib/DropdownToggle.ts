@@ -475,6 +475,10 @@ class DropdownToggle {
     }
   }
 
+  private isInsideDropdown(target: EventTarget | null) {
+    return this.button.contains(target as Node) || this.dropdownItem.contains(target as Node);
+  }
+
   private onEscKeyPress(e: KeyboardEvent) {
     if (e.key === 'Escape') {
       this.close();
@@ -489,18 +493,13 @@ class DropdownToggle {
       return;
     }
 
-    const isClickInside = this.dropdownItem.contains(e.target as Node) || this.button.contains(e.target as Node);
-    if (!isClickInside) {
+    if (!this.isInsideDropdown(e.target)) {
       this.close();
     }
   }
 
   private onFocusLeaveHandler(e: KeyboardEvent) {
-    if (e.key !== 'Tab') return;
-
-    const isFocusInside = this.dropdownItem.contains(e.target as Node);
-
-    if (!isFocusInside) {
+    if (e.key === 'Tab' && !this.isInsideDropdown(e.target)) {
       this.close();
     }
   }
