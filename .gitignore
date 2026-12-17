@@ -11,8 +11,6 @@ node_modules
 dist-ssr
 *.local
 
-coverage/*
-
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
@@ -26,6 +24,12 @@ coverage/*
 
 # Ignore test reports
 reports/
+
+# Playwright
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
 
 # Ignore docs
 docs/

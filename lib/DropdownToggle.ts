@@ -3,7 +3,7 @@ import { deepMerge } from './utils/deepMerge';
 
 /**
  * Detail of the group change event that is emitted
- * when a dropdown in a group is opened or closed.
+ * when a dropdown joins a group, or is opened or closed.
  */
 type GroupChangeEventDetail = {
   group: string
@@ -122,7 +122,7 @@ class DropdownToggle {
   static DURATION_REDUCED_MOTION = 0.001;
 
   /**
-   * The event that is emitted when a dropdown in a group is opened or closed.
+   * The event that is emitted when a dropdown joins a group, or a dropdown in a group is opened or closed.
    *
    * @event
    * @example
@@ -318,7 +318,7 @@ class DropdownToggle {
   }
 
   async open(instant = false, bypassGroup = false) {
-    if (this.state.isAnimating) return Promise.resolve();
+    if (this.state.isAnimating || this.isOpen()) return Promise.resolve();
 
     // Add group behavior check
     if (this.options.group && !bypassGroup) {
@@ -349,7 +349,11 @@ class DropdownToggle {
   }
 
   async close(instant = false) {
-    if (this.state.isAnimating) return Promise.resolve();
+    if (this.state.isAnimating || !this.isOpen()) return Promise.resolve();
+
+    if (this.dropdownItem.contains(document.activeElement)) {
+      this.button.focus();
+    }
 
     this.state.isOpen = false;
     this.removeClasses(this.button, this.options.openClass);
@@ -364,8 +368,6 @@ class DropdownToggle {
   }
 
   async toggle() {
-    if (this.state.isAnimating) return Promise.resolve();
-
     if (this.isOpen()) {
       await this.close();
     } else {
@@ -387,8 +389,7 @@ class DropdownToggle {
 
       this.state.isAnimating = true;
 
-      if (instant) {
-        tween.progress(1);
+      const finish = () => {
         this.state.isAnimating = false;
         if (this.isOpen()) {
           this.options.onOpenEnd?.(this.dropdownItem);
@@ -396,17 +397,20 @@ class DropdownToggle {
           this.options.onCloseEnd?.(this.dropdownItem);
         }
         resolve();
+      };
+
+      if (instant) {
+        tween.progress(1);
+      }
+
+      // GSAP completes zero-length tweens as soon as they're created
+      if (instant || tween.totalProgress() === 1) {
+        finish();
       } else {
         const originalOnComplete = tween.vars.onComplete;
         tween.eventCallback('onComplete', () => {
           if (originalOnComplete) originalOnComplete();
-          this.state.isAnimating = false;
-          if (this.isOpen()) {
-            this.options.onOpenEnd?.(this.dropdownItem);
-          } else {
-            this.options.onCloseEnd?.(this.dropdownItem);
-          }
-          resolve();
+          finish();
         });
       }
     });
@@ -419,7 +423,9 @@ class DropdownToggle {
       .to(dropdownItem, {
         height: 'auto',
         duration: this.options.openOptions.duration,
-        ease: this.options.openOptions.ease
+        ease: this.options.openOptions.ease,
+        // Otherwise a zero-length tween renders straight away, before the set above
+        immediateRender: false
       });
   }
 
@@ -473,8 +479,12 @@ class DropdownToggle {
     }
   }
 
+  private isInsideDropdown(target: EventTarget | null) {
+    return this.button.contains(target as Node) || this.dropdownItem.contains(target as Node);
+  }
+
   private onEscKeyPress(e: KeyboardEvent) {
-    if (e.key === 'Escape' && this.isOpen()) {
+    if (e.key === 'Escape') {
       this.close();
     }
   }
@@ -487,19 +497,13 @@ class DropdownToggle {
       return;
     }
 
-    const isClickInside = this.dropdownItem.contains(e.target as Node) || this.button.contains(e.target as Node);
-    if (!isClickInside) {
+    if (!this.isInsideDropdown(e.target)) {
       this.close();
     }
   }
 
   private onFocusLeaveHandler(e: KeyboardEvent) {
-    if (e.key !== 'Tab') return;
-    if (!this.isOpen()) return;
-
-    const isFocusInside = this.dropdownItem.contains(e.target as Node);
-
-    if (!isFocusInside) {
+    if (e.key === 'Tab' && !this.isInsideDropdown(e.target)) {
       this.close();
     }
   }
@@ -526,6 +530,8 @@ class DropdownToggle {
 
   private resetState() {
     gsap.killTweensOf(this.dropdownItem);
+    this.state.isOpen = false;
+    this.state.isAnimating = false;
     this.button.removeAttribute('aria-expanded');
     if (this.options.openClass) {
       this.removeClasses(this.button, this.options.openClass);
@@ -552,6 +558,7 @@ class DropdownToggle {
     // Only add this instance to the group if it's not already there
     if (!members.includes(this)) {
       members.push(this);
+      this.dispatchGroupChangeEvent(this.options.group);
     }
   }
 
@@ -579,14 +586,14 @@ class DropdownToggle {
   }
 
   init() {
-    // Set the initial state on load
-    if (this.shouldOpenOnLoad()) {
-      this.open(true);
-    }
-
     // Add the instance to its group if specified
     if (this.options.group) {
       this.addInstanceToGroup();
+    }
+
+    // Set the initial state on load
+    if (this.shouldOpenOnLoad()) {
+      this.open(true);
     }
 
     this.addEventListeners();

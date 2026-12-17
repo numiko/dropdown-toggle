@@ -16,12 +16,6 @@ export default defineConfig({
       exclude: ['**/*.d.ts', 'node_modules', 'dist']
     })
   ],
-  test: {
-    environment: 'happy-dom',
-    coverage: {
-      include: ['lib/']
-    }
-  },
   build: {
     // Pinned so the published bundles do not drift with the toolchain's
     // default baseline. This matches the support matrix of 4.0.0; raising
