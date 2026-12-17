@@ -3,7 +3,7 @@ import { deepMerge } from './utils/deepMerge';
 
 /**
  * Detail of the group change event that is emitted
- * when a dropdown in a group is opened or closed.
+ * when a dropdown joins a group, or is opened or closed.
  */
 type GroupChangeEventDetail = {
   group: string
@@ -122,7 +122,7 @@ class DropdownToggle {
   static DURATION_REDUCED_MOTION = 0.001;
 
   /**
-   * The event that is emitted when a dropdown in a group is opened or closed.
+   * The event that is emitted when a dropdown joins a group, or a dropdown in a group is opened or closed.
    *
    * @event
    * @example
@@ -554,6 +554,7 @@ class DropdownToggle {
     // Only add this instance to the group if it's not already there
     if (!members.includes(this)) {
       members.push(this);
+      this.dispatchGroupChangeEvent(this.options.group);
     }
   }
 
@@ -581,14 +582,14 @@ class DropdownToggle {
   }
 
   init() {
-    // Set the initial state on load
-    if (this.shouldOpenOnLoad()) {
-      this.open(true);
-    }
-
     // Add the instance to its group if specified
     if (this.options.group) {
       this.addInstanceToGroup();
+    }
+
+    // Set the initial state on load
+    if (this.shouldOpenOnLoad()) {
+      this.open(true);
     }
 
     this.addEventListeners();
